@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delhi Career Monthly Budget Planner</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --needs: #0284c7;
+      --needs-soft: #e0f2fe;
+      --wants: #d97706;
+      --wants-soft: #fef3c7;
+      --savings: #059669;
+      --savings-soft: #d1fae5;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --sip: #10b981;
+      --stocks: #3b82f6;
+      --mf: #8b5cf6;
+      --liquid: #06b6d4;
+      --fd: #f59e0b;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 64px;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 24px 20px; }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .title-group h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+
+    .title-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .save-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--savings-soft);
+      color: var(--savings);
+      font-weight: 600;
+      font-size: 0.78rem;
+      transition: all 0.25s var(--ease);
+    }
+
+    .save-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .month-picker, .btn {
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0 14px;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:hover, .month-picker:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+    .btn-sheets { background: #0f9d58; border-color: #0f9d58; color: #fff; }
+    .btn-sheets:hover { background: #0b8043; border-color: #0b8043; }
+
+    /* Income & Role Presets */
+    .income-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .income-input-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 230px; }
+    .income-input-wrap label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .currency-field {
+      display: flex;
+      align-items: center;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 14px;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+
+    .currency-field:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      background: #fff;
+    }
+
+    .currency-field span { font-size: 1.25rem; font-weight: 700; color: var(--text-muted); margin-right: 6px; }
+    .currency-field input {
+      border: none;
+      background: transparent;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+      width: 140px;
+      outline: none;
+    }
+
+    .role-presets { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .role-presets-label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    .preset-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .preset-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+    }
+
+    .preset-pill:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .preset-pill.active { background: var(--text); border-color: var(--text); color: #fff; }
+
+    /* 5 KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .kpi-card.highlight { border-color: #bfdbfe; background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%); }
+
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+    .kpi-title { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    .kpi-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .kpi-value { font-size: 1.42rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .kpi-sub { font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px; }
+
+    .progress-track { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.45s var(--ease), background-color 0.3s var(--ease); }
+
+    /* Master Segmented Bar */
+    .master-bar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .master-bar-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+    }
+
+    .master-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.8rem; color: var(--text-muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+    .segmented-track { height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: flex; }
+    .seg { height: 100%; transition: width 0.45s var(--ease); }
+
+    /* Workspace */
+    .workspace { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+
+    .bucket-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bucket-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bucket-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .bucket-accent { width: 4px; height: 24px; border-radius: 4px; }
+    .bucket-title-wrap h2 { font-size: 1.05rem; font-weight: 700; }
+    .bucket-title-wrap p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .bucket-right { display: flex; align-items: center; gap: 10px; }
+    .bucket-total { text-align: right; }
+    .bucket-total strong { display: block; font-size: 1.05rem; }
+    .bucket-total span { font-size: 0.75rem; color: var(--text-muted); }
+
+    .add-mini-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+
+    .add-mini-btn:hover { border-style: solid; border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    .items-list { display: flex; flex-direction: column; gap: 12px; }
+
+    @keyframes slideInRow {
+      from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .item-row {
+      background: var(--surface-subtle);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+      animation: slideInRow 0.3s var(--ease);
+    }
+
+    .item-row:hover { border-color: var(--border); background: #fff; }
+
+    .item-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .item-label-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .item-name { font-size: 0.9rem; font-weight: 600; }
+
+    .type-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .tag-SIP { background: #d1fae5; color: #065f46; }
+    .tag-Stocks { background: #dbeafe; color: #1e40af; }
+    .tag-Mutual-Funds { background: #ede9fe; color: #5b21b6; }
+    .tag-Savings { background: #cffafe; color: #155e75; }
+    .tag-FD { background: #fef3c7; color: #92400e; }
+
+    .sheet-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .item-controls { display: flex; align-items: center; gap: 8px; }
+
+    .num-box {
+      display: inline-flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .num-box span { color: var(--text-muted); margin-right: 3px; }
+    .num-box input {
+      width: 68px;
+      border: none;
+      outline: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: right;
+      color: var(--text);
+    }
+
+    .delete-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: all 0.15s var(--ease);
+    }
+
+    .delete-btn:hover { background: var(--danger-soft); color: var(--danger); }
+
+    .slider-row { display: flex; align-items: center; gap: 12px; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2.5px solid var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      transition: transform 0.15s var(--ease);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.18); }
+
+    .share-pill { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); min-width: 44px; text-align: right; }
+
+    /* Investment Segregation Box */
+    .segregation-panel {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .segregation-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .inv-bar { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; display: flex; margin-bottom: 10px; }
+    .inv-seg { height: 100%; transition: width 0.45s var(--ease); }
+
+    .inv-breakdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; }
+    .inv-chip { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 0.76rem; }
+    .inv-chip-top { display: flex; align-items: center; gap: 5px; color: var(--text-muted); font-weight: 600; }
+    .inv-chip strong { display: block; font-size: 0.85rem; margin-top: 2px; color: var(--text); }
+
+    /* Live iPhone / Sheet Feed */
+    .tx-feed { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
+    .tx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+    .tx-meta { font-size: 0.74rem; color: var(--text-muted); }
+    .tx-right { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+
+    /* Quick Add Drawer */
+    .quick-add-box {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+      display: none;
+      animation: slideInRow 0.25s var(--ease);
+    }
+
+    .quick-add-box.open { display: block; }
+    .quick-add-grid { display: grid; grid-template-columns: 1.2fr 0.9fr 0.8fr auto; gap: 8px; align-items: center; }
+    .quick-add-grid input, .quick-add-grid select {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      padding: 0 10px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease);
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 560px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+      transform: translateY(14px) scale(0.98);
+      transition: transform 0.28s var(--ease);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header h3 { font-size: 1.15rem; font-weight: 700; }
+
+    .modal-section {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+      background: var(--surface-subtle);
+    }
+
+    .modal-section h4 { font-size: 0.9rem; margin-bottom: 6px; }
+    .modal-section p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px; }
+
+    .url-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .url-row input {
+      flex: 1;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      padding: 0 10px;
+      font-size: 0.82rem;
+    }
+
+    .status-msg { font-size: 0.8rem; font-weight: 600; margin-top: 8px; color: var(--savings); }
+
+    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } .quick-add-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="title-group">
+        <h1>Delhi Career Monthly Budget Planner</h1>
+        <div class="title-meta">
+          <span>50 / 30 / 20 Allocation &amp; Live iPhone Sheet Sync</span>
+          <span class="save-badge" id="saveBadge">
+            <span class="save-dot"></span>
+            <span id="saveText">Saved in browser memory</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="month" id="monthPicker" class="month-picker" title="Select planning month" />
+        <button class="btn btn-primary" id="refreshSheetBtn" title="Fetch latest entries logged from iPhone Shortcut">Sync from Sheet</button>
+        <button class="btn btn-sheets" id="openSheetsBtn">Sheet Connection</button>
+        <button class="btn" id="resetBtn" title="Reset planned defaults for current month">Reset Defaults</button>
+      </div>
+    </header>
+
+    <!-- Income & Role Presets -->
+    <section class="income-bar">
+      <div class="income-input-wrap">
+        <label for="incomeInput">Monthly In-Hand Salary</label>
+        <div class="currency-field">
+          <span>₹</span>
+          <input type="number" id="incomeInput" min="0" step="500" value="30000" />
+        </div>
+      </div>
+
+      <div class="role-presets">
+        <div class="role-presets-label">Quick-Switch Delhi Career Role Packages (In-Hand Midpoints):</div>
+        <div class="preset-pills" id="presetPills">
+          <button class="preset-pill" data-income="11000">Apprentice Sales/HR · ₹11,000</button>
+          <button class="preset-pill" data-income="18500">HR / L&amp;D Associate · ₹18,500</button>
+          <button class="preset-pill" data-income="24500">Sales Coordinator · ₹24,500</button>
+          <button class="preset-pill active" data-income="30000">Current Custom · ₹30,000</button>
+          <button class="preset-pill" data-income="37500">MT Program (Switching) · ₹37,500</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card highlight">
+        <div class="kpi-top">
+          <span class="kpi-title">Monthly Total Spending</span>
+          <span class="kpi-badge" id="totalSpendBadge" style="background: var(--primary-soft); color: var(--primary);">Needs + Wants</span>
+        </div>
+        <div class="kpi-value" id="totalSpendingDisplay">₹0</div>
+        <div class="kpi-sub" id="totalSpendingSub">Includes ₹0 synced from Sheet</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="totalSpendBar" style="width: 0%; background: var(--primary);"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-title">50% Needs (Essentials)</span>
+          <span class="kpi-badge" id="needsPctBadge">0%</span>
+        </div>
+        <div class="kpi-value" id="needsTotalDisplay">₹0</div>
+        <div class="kpi-sub" id="needsTargetSub">Target ceiling: ₹0</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="needsBar" style="width: 0%; background: var(--needs);"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-title">30% Wants (Lifestyle)</span>
+          <span class="kpi-badge" id="wantsPctBadge">0%</span>
+        </div>
+        <div class="kpi-value" id="wantsTotalDisplay">₹0</div>
+        <div class="kpi-sub" id="wantsTargetSub">Target ceiling: ₹0</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="wantsBar" style="width: 0%; background: var(--wants);"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-title">20% Savings &amp; Invest</span>
+          <span class="kpi-badge" id="savingsPctBadge">0%</span>
+        </div>
+        <div class="kpi-value" id="savingsTotalDisplay">₹0</div>
+        <div class="kpi-sub" id="savingsTargetSub">Target floor: ₹0</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="savingsBar" style="width: 0%; background: var(--savings);"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-title">Unallocated Buffer</span>
+          <span class="kpi-badge" id="balanceBadge">Balanced</span>
+        </div>
+        <div class="kpi-value" id="unallocatedDisplay">₹0</div>
+        <div class="kpi-sub" id="unallocatedSub">Income minus all 3 buckets</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="allocatedBar" style="width: 0%; background: var(--primary);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Master Segmented 50/30/20 Bar -->
+    <section class="master-bar-card">
+      <div class="master-bar-header">
+        <strong>Live Income Distribution (Planned Base + Google Sheet Entries)</strong>
+        <div class="master-legend">
+          <span class="legend-item"><span class="legend-dot" style="background: var(--needs);"></span>Needs</span>
+          <span class="legend-item"><span class="legend-dot" style="background: var(--wants);"></span>Wants</span>
+          <span class="legend-item"><span class="legend-dot" style="background: var(--savings);"></span>Savings &amp; Investments</span>
+          <span class="legend-item"><span class="legend-dot" style="background: #cbd5e1;"></span>Unallocated</span>
+        </div>
+      </div>
+      <div class="segmented-track">
+        <div class="seg" id="segNeeds" style="background: var(--needs); width: 0%;"></div>
+        <div class="seg" id="segWants" style="background: var(--wants); width: 0%;"></div>
+        <div class="seg" id="segSavings" style="background: var(--savings); width: 0%;"></div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Column: Needs + Wants -->
+      <div class="stack">
+        <!-- NEEDS -->
+        <section class="bucket-card">
+          <div class="bucket-header">
+            <div class="bucket-title-wrap">
+              <div class="bucket-accent" style="background: var(--needs);"></div>
+              <div>
+                <h2>Needs · 50% Bucket</h2>
+                <p>Commute, EMIs, career upkeep &amp; essentials</p>
+              </div>
+            </div>
+            <div class="bucket-right">
+              <div class="bucket-total">
+                <strong id="needsHeaderTotal">₹0</strong>
+                <span id="needsHeaderShare">0% of income</span>
+              </div>
+              <button class="add-mini-btn" onclick="toggleAddBox('needs')">+ Add Spend</button>
+            </div>
+          </div>
+
+          <div class="quick-add-box" id="addBox-needs">
+            <div class="quick-add-grid">
+              <input type="text" id="newName-needs" placeholder="e.g., Metro Card Top-up, Laundry" />
+              <input type="number" id="newAmount-needs" placeholder="Base Amount (₹)" min="0" step="50" />
+              <input type="number" id="newMax-needs" placeholder="Slider Max (₹)" value="10000" min="500" step="500" />
+              <button class="btn btn-primary" onclick="addCustomItem('needs')">Add</button>
+            </div>
+          </div>
+
+          <div class="items-list" id="list-needs"></div>
+        </section>
+
+        <!-- WANTS -->
+        <section class="bucket-card">
+          <div class="bucket-header">
+            <div class="bucket-title-wrap">
+              <div class="bucket-accent" style="background: var(--wants);"></div>
+              <div>
+                <h2>Wants · 30% Bucket</h2>
+                <p>Non-veg street food, gym &amp; weekend lifestyle</p>
+              </div>
+            </div>
+            <div class="bucket-right">
+              <div class="bucket-total">
+                <strong id="wantsHeaderTotal">₹0</strong>
+                <span id="wantsHeaderShare">0% of income</span>
+              </div>
+              <button class="add-mini-btn" onclick="toggleAddBox('wants')">+ Add Spend</button>
+            </div>
+          </div>
+
+          <div class="quick-add-box" id="addBox-wants">
+            <div class="quick-add-grid">
+              <input type="text" id="newName-wants" placeholder="e.g., Sunday Biryani, Movies" />
+              <input type="number" id="newAmount-wants" placeholder="Base Amount (₹)" min="0" step="50" />
+              <input type="number" id="newMax-wants" placeholder="Slider Max (₹)" value="10000" min="500" step="500" />
+              <button class="btn btn-primary" onclick="addCustomItem('wants')">Add</button>
+            </div>
+          </div>
+
+          <div class="items-list" id="list-wants"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Savings & Investments + Live iPhone Feed -->
+      <div class="stack">
+        <section class="bucket-card">
+          <div class="bucket-header">
+            <div class="bucket-title-wrap">
+              <div class="bucket-accent" style="background: var(--savings);"></div>
+              <div>
+                <h2>Savings &amp; Investments · 20% Bucket</h2>
+                <p>Segregated across SIP, Stocks, Mutual Funds, Savings &amp; FD</p>
+              </div>
+            </div>
+            <div class="bucket-right">
+              <div class="bucket-total">
+                <strong id="savingsHeaderTotal">₹0</strong>
+                <span id="savingsHeaderShare">0% of income</span>
+              </div>
+              <button class="add-mini-btn" onclick="toggleAddBox('savings')">+ Add Allocation</button>
+            </div>
+          </div>
+
+          <!-- Asset Segregation Breakdown -->
+          <div class="segregation-panel">
+            <div class="segregation-title">
+              <span>Portfolio &amp; Cash Segregation</span>
+              <span id="invTotalNote">100% of Savings Pool</span>
+            </div>
+            <div class="inv-bar" id="invSegBar"></div>
+            <div class="inv-breakdown-grid" id="invBreakdownGrid"></div>
+          </div>
+
+          <div class="quick-add-box" id="addBox-savings">
+            <div class="quick-add-grid">
+              <input type="text" id="newName-savings" placeholder="e.g., Nifty Next 50 SIP, Emergency FD" />
+              <select id="newType-savings">
+                <option value="SIP">SIP</option>
+                <option value="Stocks">Stocks</option>
+                <option value="Mutual Funds">Mutual Funds</option>
+                <option value="Savings">Savings</option>
+                <option value="FD">FD</option>
+              </select>
+              <input type="number" id="newAmount-savings" placeholder="Base Amount (₹)" min="0" step="100" />
+              <button class="btn btn-primary" onclick="addCustomItem('savings')">Add</button>
+            </div>
+          </div>
+
+          <div class="items-list" id="list-savings"></div>
+        </section>
+
+        <!-- Live iPhone / Google Sheet Feed -->
+        <section class="bucket-card">
+          <div class="bucket-header">
+            <div class="bucket-title-wrap">
+              <div class="bucket-accent" style="background: var(--primary);"></div>
+              <div>
+                <h2>Live iPhone &amp; Sheet Entries</h2>
+                <p id="txFeedSubtitle">Connect your Google Apps Script URL to auto-sync iPhone logs</p>
+              </div>
+            </div>
+            <div class="bucket-right">
+              <div class="bucket-total">
+                <strong id="sheetMonthTotal">₹0</strong>
+                <span id="sheetTxCount">0 entries</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tx-feed" id="txFeedList">
+            <div class="tx-meta">No synced entries for this month yet. Tap <strong>Sheet Connection</strong> to link your Apps Script URL.</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Google Sheets Connection Modal -->
+  <div class="modal-backdrop" id="sheetsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Google Sheet &amp; iPhone Shortcut Bridge</h3>
+        <button class="btn" id="closeSheetsBtn">Close</button>
+      </div>
+
+      <div class="modal-section">
+        <h4>1. Link Your Google Apps Script Web App URL</h4>
+        <p>This single URL receives entries from your iPhone Shortcut and feeds your monthly totals back into this webpage automatically.</p>
+        <div class="url-row">
+          <input type="url" id="sheetsWebhookInput" placeholder="https://script.google.com/macros/s/.../exec" />
+          <button class="btn btn-primary" id="saveAndSyncBtn">Save &amp; Sync</button>
+        </div>
+        <div class="status-msg" id="sheetsSyncStatus"></div>
+      </div>
+
+      <div class="modal-section">
+        <h4>2. Backup Full Monthly Plan to Sheet</h4>
+        <p>Push a complete snapshot of this month's planned + logged budget into the <code>Plan_Snapshots</code> tab or download as CSV.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button class="btn btn-sheets" id="pushSnapshotBtn">Push Snapshot to Sheet</button>
+          <button class="btn" id="downloadCsvBtn">Download Month CSV</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_PREFIX = "delhi_career_budget_v2_";
+    const WEBHOOK_KEY = "delhi_career_budget_webhook_url";
+
+    const INV_COLORS = {
+      "SIP": "#10b981",
+      "Stocks": "#3b82f6",
+      "Mutual Funds": "#8b5cf6",
+      "Savings": "#06b6d4",
+      "FD": "#f59e0b"
+    };
+
+    function getDefaultState() {
+      return {
+        income: 30000,
+        needs: [
+          { id: "n1", name: "Delhi Metro & Scooty Fuel", amount: 5000, max: 10000 },
+          { id: "n2", name: "EMI Installments", amount: 5000, max: 15000 },
+          { id: "n3", name: "Work Wardrobe, Grooming & Laundry", amount: 2000, max: 6000 },
+          { id: "n4", name: "Household Utility Contribution", amount: 1500, max: 6000 },
+          { id: "n5", name: "Health Cover & Daily Nutrition", amount: 1000, max: 6000 },
+          { id: "n6", name: "Broadband Wi-Fi & Mobile Plan", amount: 400, max: 3000 },
+          { id: "n7", name: "Scooty Servicing & Insurance Buffer", amount: 50, max: 3000 }
+        ],
+        wants: [
+          { id: "w1", name: "Street Food (Mostly Non-Veg)", amount: 5000, max: 10000 },
+          { id: "w2", name: "Occasional & Weekend Spending", amount: 1700, max: 10000 },
+          { id: "w3", name: "Gym Membership", amount: 1000, max: 6000 }
+        ],
+        savings: [
+          { id: "s1", name: "Nifty 50 Index SIP", type: "SIP", amount: 2500, max: 15000 },
+          { id: "s2", name: "Emergency Liquid Savings", type: "Savings", amount: 2000, max: 15000 },
+          { id: "s3", name: "Direct Equity Stocks", type: "Stocks", amount: 1250, max: 15000 },
+          { id: "s4", name: "Flexi-Cap Mutual Fund", type: "Mutual Funds", amount: 1000, max: 15000 },
+          { id: "s5", name: "Fixed Deposit (FD) Reserve", type: "FD", amount: 600, max: 15000 }
+        ]
+      };
+    }
+
+    let currentMonth = new Date().toISOString().slice(0, 7);
+    let state = loadMonthState(currentMonth);
+    let sheetTransactions = [];
+
+    function formatINR(num) {
+      return "₹" + Math.round(num).toLocaleString("en-IN");
+    }
+
+    function loadMonthState(month) {
+      try {
+        const raw = localStorage.getItem(STORAGE_PREFIX + month);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return getDefaultState();
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_PREFIX + currentMonth, JSON.stringify(state));
+        const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("saveText").textContent = `Saved (${currentMonth}) · ${now}`;
+      } catch (e) {}
+    }
+
+    function getSheetAdditionFor(bucket, item) {
+      const targetName = item.name.toLowerCase().trim();
+      const targetType = (item.type || "").toLowerCase().trim();
+      return sheetTransactions
+        .filter((tx) => {
+          if (tx.bucket !== bucket) return false;
+          const txCat = tx.category.toLowerCase().trim();
+          if (txCat === targetName) return true;
+          if (bucket === "savings" && targetType && txCat === targetType) return true;
+          return false;
+        })
+        .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+    }
+
+    function ensureSheetCategoriesExist() {
+      let addedNew = false;
+      sheetTransactions.forEach((tx) => {
+        const bucket = ["needs", "wants", "savings"].includes(tx.bucket) ? tx.bucket : "wants";
+        const txCat = tx.category.toLowerCase().trim();
+        const exists = state[bucket].some((item) => {
+          if (item.name.toLowerCase().trim() === txCat) return true;
+          if (bucket === "savings" && item.type && item.type.toLowerCase().trim() === txCat) return true;
+          return false;
+        });
+
+        if (!exists && tx.category) {
+          const newItem = {
+            id: bucket[0] + "_sh_" + Math.random().toString(36).slice(2, 7),
+            name: tx.category,
+            amount: 0,
+            max: 10000
+          };
+          if (bucket === "savings") {
+            const validTypes = ["SIP", "Stocks", "Mutual Funds", "Savings", "FD"];
+            const matchedType = validTypes.find((t) => t.toLowerCase() === txCat);
+            newItem.type = matchedType || "Savings";
+          }
+          state[bucket].push(newItem);
+          addedNew = true;
+        }
+      });
+      if (addedNew) persistState();
+    }
+
+    function getSliderGradient(val, max, color) {
+      const pct = max > 0 ? Math.min(100, (val / max) * 100) : 0;
+      return `linear-gradient(to right, ${color} 0%, ${color} ${pct}%, #cbd5e1 ${pct}%, #cbd5e1 100%)`;
+    }
+
+    function renderBucket(bucket, accentColor) {
+      const container = document.getElementById("list-" + bucket);
+      container.innerHTML = "";
+      const income = Math.max(1, Number(state.income) || 0);
+
+      state[bucket].forEach((item) => {
+        const sheetAdd = getSheetAdditionFor(bucket, item);
+        const effectiveTotal = (Number(item.amount) || 0) + sheetAdd;
+        const share = ((effectiveTotal / income) * 100).toFixed(1);
+
+        const row = document.createElement("div");
+        row.className = "item-row";
+
+        const typeBadge = bucket === "savings" && item.type
+          ? `<span class="type-tag tag-${item.type.replace(/\s+/g, "-")}">${item.type}</span>`
+          : "";
+
+        const sheetBadge = sheetAdd > 0
+          ? `<span class="sheet-pill">+${formatINR(sheetAdd)} iPhone/Sheet</span>`
+          : "";
+
+        row.innerHTML = `
+          <div class="item-top">
+            <div class="item-label-group">
+              <span class="item-name">${escapeHtml(item.name)}</span>
+              ${typeBadge}
+              ${sheetBadge}
+            </div>
+            <div class="item-controls">
+              <div class="num-box" title="Base monthly plan amount">
+                <span>₹</span>
+                <input type="number" min="0" step="50" value="${item.amount}" data-bucket="${bucket}" data-id="${item.id}" class="item-num-input" />
+              </div>
+              <button class="delete-btn" title="Remove item" data-bucket="${bucket}" data-id="${item.id}">&times;</button>
+            </div>
+          </div>
+          <div class="slider-row">
+            <input type="range" min="0" max="${item.max}" step="50" value="${Math.min(item.amount, item.max)}"
+              style="background: ${getSliderGradient(item.amount, item.max, accentColor)};"
+              data-bucket="${bucket}" data-id="${item.id}" data-color="${accentColor}" class="item-range-input" />
+            <span class="share-pill" id="share-${item.id}">${share}%</span>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      bindBucketEvents(container);
+    }
+
+    function bindBucketEvents(container) {
+      container.querySelectorAll(".item-range-input").forEach((slider) => {
+        slider.addEventListener("input", (e) => {
+          const { bucket, id, color } = e.target.dataset;
+          const val = Number(e.target.value) || 0;
+          const item = state[bucket].find((x) => x.id === id);
+          if (!item) return;
+          item.amount = val;
+          e.target.style.background = getSliderGradient(val, item.max, color);
+          const numInput = e.target.closest(".item-row").querySelector(".item-num-input");
+          if (numInput) numInput.value = val;
+          updateSummaryOnly();
+          persistState();
+        });
+      });
+
+      container.querySelectorAll(".item-num-input").forEach((input) => {
+        input.addEventListener("input", (e) => {
+          const { bucket, id } = e.target.dataset;
+          const val = Math.max(0, Number(e.target.value) || 0);
+          const item = state[bucket].find((x) => x.id === id);
+          if (!item) return;
+          item.amount = val;
+          if (val > item.max) item.max = Math.ceil(val / 1000) * 1000;
+          const slider = e.target.closest(".item-row").querySelector(".item-range-input");
+          if (slider) {
+            slider.max = item.max;
+            slider.value = val;
+            slider.style.background = getSliderGradient(val, item.max, slider.dataset.color);
+          }
+          updateSummaryOnly();
+          persistState();
+        });
+      });
+
+      container.querySelectorAll(".delete-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const { bucket, id } = e.currentTarget.dataset;
+          state[bucket] = state[bucket].filter((x) => x.id !== id);
+          renderAll();
+          persistState();
+        });
+      });
+    }
+
+    function updateSummaryOnly() {
+      const income = Math.max(0, Number(state.income) || 0);
+      const safeIncome = Math.max(1, income);
+
+      const getBucketTotal = (bucket) =>
+        state[bucket].reduce((acc, i) => acc + (Number(i.amount) || 0) + getSheetAdditionFor(bucket, i), 0);
+
+      const needsSum = getBucketTotal("needs");
+      const wantsSum = getBucketTotal("wants");
+      const savingsSum = getBucketTotal("savings");
+
+      const totalSpending = needsSum + wantsSum;
+      const totalAllocated = totalSpending + savingsSum;
+      const unallocated = income - totalAllocated;
+
+      const sheetSpendSum = sheetTransactions
+        .filter((t) => t.bucket === "needs" || t.bucket === "wants")
+        .reduce((a, b) => a + b.amount, 0);
+
+      const needsPct = (needsSum / safeIncome) * 100;
+      const wantsPct = (wantsSum / safeIncome) * 100;
+      const savingsPct = (savingsSum / safeIncome) * 100;
+      const spendPct = (totalSpending / safeIncome) * 100;
+
+      ["needs", "wants", "savings"].forEach((b) => {
+        state[b].forEach((item) => {
+          const eff = (Number(item.amount) || 0) + getSheetAdditionFor(b, item);
+          const el = document.getElementById("share-" + item.id);
+          if (el) el.textContent = ((eff / safeIncome) * 100).toFixed(1) + "%";
+        });
+      });
+
+      // Total Monthly Spending Card
+      document.getElementById("totalSpendingDisplay").textContent = formatINR(totalSpending);
+      document.getElementById("totalSpendingSub").textContent = `Includes ${formatINR(sheetSpendSum)} synced from Sheet`;
+      document.getElementById("totalSpendBar").style.width = Math.min(100, (spendPct / 80) * 100) + "%";
+
+      // Needs Card
+      document.getElementById("needsTotalDisplay").textContent = formatINR(needsSum);
+      document.getElementById("needsTargetSub").textContent = `50% ceiling: ${formatINR(income * 0.5)}`;
+      const needsBadge = document.getElementById("needsPctBadge");
+      needsBadge.textContent = needsPct.toFixed(1) + "%";
+      needsBadge.style.background = needsPct > 50.5 ? "var(--danger-soft)" : "var(--needs-soft)";
+      needsBadge.style.color = needsPct > 50.5 ? "var(--danger)" : "var(--needs)";
+      document.getElementById("needsBar").style.width = Math.min(100, (needsPct / 50) * 100) + "%";
+      document.getElementById("needsBar").style.background = needsPct > 50.5 ? "var(--danger)" : "var(--needs)";
+
+      // Wants Card
+      document.getElementById("wantsTotalDisplay").textContent = formatINR(wantsSum);
+      document.getElementById("wantsTargetSub").textContent = `30% ceiling: ${formatINR(income * 0.3)}`;
+      const wantsBadge = document.getElementById("wantsPctBadge");
+      wantsBadge.textContent = wantsPct.toFixed(1) + "%";
+      wantsBadge.style.background = wantsPct > 30.5 ? "var(--danger-soft)" : "var(--wants-soft)";
+      wantsBadge.style.color = wantsPct > 30.5 ? "var(--danger)" : "var(--wants)";
+      document.getElementById("wantsBar").style.width = Math.min(100, (wantsPct / 30) * 100) + "%";
+      document.getElementById("wantsBar").style.background = wantsPct > 30.5 ? "var(--danger)" : "var(--wants)";
+
+      // Savings Card
+      document.getElementById("savingsTotalDisplay").textContent = formatINR(savingsSum);
+      document.getElementById("savingsTargetSub").textContent = `20% floor: ${formatINR(income * 0.2)}`;
+      const savBadge = document.getElementById("savingsPctBadge");
+      savBadge.textContent = savingsPct.toFixed(1) + "%";
+      savBadge.style.background = savingsPct >= 20 ? "var(--savings-soft)" : "var(--wants-soft)";
+      savBadge.style.color = savingsPct >= 20 ? "var(--savings)" : "var(--wants)";
+      document.getElementById("savingsBar").style.width = Math.min(100, (savingsPct / 20) * 100) + "%";
+
+      // Unallocated Card
+      document.getElementById("unallocatedDisplay").textContent = formatINR(unallocated);
+      const balBadge = document.getElementById("balanceBadge");
+      if (unallocated > 0) {
+        balBadge.textContent = "Surplus Left";
+        balBadge.style.background = "var(--primary-soft)";
+        balBadge.style.color = "var(--primary)";
+        document.getElementById("unallocatedSub").textContent = "Available for SIP or Savings";
+      } else if (unallocated < 0) {
+        balBadge.textContent = "Over Budget";
+        balBadge.style.background = "var(--danger-soft)";
+        balBadge.style.color = "var(--danger)";
+        document.getElementById("unallocatedSub").textContent = "Exceeds monthly in-hand salary";
+      } else {
+        balBadge.textContent = "100% Allocated";
+        balBadge.style.background = "var(--savings-soft)";
+        balBadge.style.color = "var(--savings)";
+        document.getElementById("unallocatedSub").textContent = "Zero-based budget complete";
+      }
+      document.getElementById("allocatedBar").style.width = Math.min(100, (totalAllocated / safeIncome) * 100) + "%";
+      document.getElementById("allocatedBar").style.background = unallocated < 0 ? "var(--danger)" : "var(--primary)";
+
+      // Section Headers
+      document.getElementById("needsHeaderTotal").textContent = formatINR(needsSum);
+      document.getElementById("needsHeaderShare").textContent = `${needsPct.toFixed(1)}% of income`;
+      document.getElementById("wantsHeaderTotal").textContent = formatINR(wantsSum);
+      document.getElementById("wantsHeaderShare").textContent = `${wantsPct.toFixed(1)}% of income`;
+      document.getElementById("savingsHeaderTotal").textContent = formatINR(savingsSum);
+      document.getElementById("savingsHeaderShare").textContent = `${savingsPct.toFixed(1)}% of income`;
+
+      // Master Segmented Bar
+      const scale = Math.max(100, needsPct + wantsPct + savingsPct);
+      document.getElementById("segNeeds").style.width = (needsPct / scale) * 100 + "%";
+      document.getElementById("segWants").style.width = (wantsPct / scale) * 100 + "%";
+      document.getElementById("segSavings").style.width = (savingsPct / scale) * 100 + "%";
+
+      renderInvestmentSegregation(savingsSum);
+    }
+
+    function renderInvestmentSegregation(savingsSum) {
+      const types = ["SIP", "Stocks", "Mutual Funds", "Savings", "FD"];
+      const totals = {};
+      types.forEach((t) => (totals[t] = 0));
+
+      state.savings.forEach((item) => {
+        const key = types.includes(item.type) ? item.type : "Savings";
+        totals[key] += (Number(item.amount) || 0) + getSheetAdditionFor("savings", item);
+      });
+
+      const bar = document.getElementById("invSegBar");
+      const grid = document.getElementById("invBreakdownGrid");
+      bar.innerHTML = "";
+      grid.innerHTML = "";
+
+      const safeTotal = Math.max(1, savingsSum);
+      types.forEach((type) => {
+        const amt = totals[type];
+        const pct = savingsSum > 0 ? ((amt / safeTotal) * 100).toFixed(0) : 0;
+
+        const seg = document.createElement("div");
+        seg.className = "inv-seg";
+        seg.style.width = (savingsSum > 0 ? (amt / safeTotal) * 100 : 0) + "%";
+        seg.style.background = INV_COLORS[type];
+        bar.appendChild(seg);
+
+        const chip = document.createElement("div");
+        chip.className = "inv-chip";
+        chip.innerHTML = `
+          <div class="inv-chip-top">
+            <span class="legend-dot" style="background: ${INV_COLORS[type]};"></span>
+            <span>${type} (${pct}%)</span>
+          </div>
+          <strong>${formatINR(amt)}</strong>
+        `;
+        grid.appendChild(chip);
+      });
+    }
+
+    function renderTxFeed() {
+      const feed = document.getElementById("txFeedList");
+      const totalEl = document.getElementById("sheetMonthTotal");
+      const countEl = document.getElementById("sheetTxCount");
+      const subEl = document.getElementById("txFeedSubtitle");
+
+      const sum = sheetTransactions.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      totalEl.textContent = formatINR(sum);
+      countEl.textContent = `${sheetTransactions.length} ${sheetTransactions.length === 1 ? "entry" : "entries"}`;
+
+      const url = localStorage.getItem(WEBHOOK_KEY);
+      if (!url) {
+        subEl.textContent = "Connect your Google Apps Script URL to auto-sync iPhone logs";
+        feed.innerHTML = `<div class="tx-meta">No Google Sheet linked yet. Click <strong>Sheet Connection</strong> above.</div>`;
+        return;
+      }
+
+      subEl.textContent = `Auto-synced from Google Sheets (${currentMonth})`;
+      if (sheetTransactions.length === 0) {
+        feed.innerHTML = `<div class="tx-meta">Connected! No iPhone entries logged for ${currentMonth} yet.</div>`;
+        return;
+      }
+
+      feed.innerHTML = "";
+      [...sheetTransactions].reverse().forEach((tx) => {
+        const row = document.createElement("div");
+        row.className = "tx-row";
+        row.innerHTML = `
+          <div>
+            <strong>${escapeHtml(tx.category)}</strong>
+            <div class="tx-meta">${escapeHtml(tx.bucket.toUpperCase())} · ${escapeHtml(tx.timestamp)}</div>
+          </div>
+          <div class="tx-right">
+            <span>+${formatINR(tx.amount)}</span>
+            <button class="delete-btn" title="Delete entry from Google Sheet" onclick="deleteSheetTx(${tx.rowIndex})">&times;</button>
+          </div>
+        `;
+        feed.appendChild(row);
+      });
+    }
+
+    function renderAll() {
+      document.getElementById("incomeInput").value = state.income;
+      renderBucket("needs", "#0284c7");
+      renderBucket("wants", "#d97706");
+      renderBucket("savings", "#059669");
+      updateSummaryOnly();
+      renderTxFeed();
+      syncActivePresetPill();
+    }
+
+    function toggleAddBox(bucket) {
+      const box = document.getElementById("addBox-" + bucket);
+      box.classList.toggle("open");
+      if (box.classList.contains("open")) document.getElementById("newName-" + bucket).focus();
+    }
+
+    function addCustomItem(bucket) {
+      const nameInput = document.getElementById("newName-" + bucket);
+      const amountInput = document.getElementById("newAmount-" + bucket);
+      const name = nameInput.value.trim();
+      const amount = Math.max(0, Number(amountInput.value) || 0);
+
+      if (!name) { nameInput.focus(); return; }
+
+      const newItem = {
+        id: bucket[0] + "_" + Date.now(),
+        name,
+        amount,
+        max: Math.max(10000, Math.ceil((amount * 2) / 1000) * 1000)
+      };
+
+      if (bucket === "savings") {
+        newItem.type = document.getElementById("newType-savings").value;
+      } else {
+        const maxInput = document.getElementById("newMax-" + bucket);
+        if (maxInput && Number(maxInput.value) > 0) newItem.max = Math.max(Number(maxInput.value), amount);
+      }
+
+      state[bucket].push(newItem);
+      nameInput.value = "";
+      amountInput.value = "";
+      document.getElementById("addBox-" + bucket).classList.remove("open");
+
+      renderAll();
+      persistState();
+    }
+
+    function syncActivePresetPill() {
+      document.querySelectorAll(".preset-pill").forEach((pill) => {
+        pill.classList.toggle("active", Number(pill.dataset.income) === Number(state.income));
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // Live Fetch from Google Sheet (doGet)
+    async function fetchFromSheet(silent = false) {
+      const url = (localStorage.getItem(WEBHOOK_KEY) || "").trim();
+      if (!url) return;
+
+      const saveText = document.getElementById("saveText");
+      if (!silent) saveText.textContent = "Syncing from Google Sheet...";
+
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}month=${encodeURIComponent(currentMonth)}`);
+        const data = await res.json();
+        if (data && Array.isArray(data.transactions)) {
+          sheetTransactions = data.transactions;
+          ensureSheetCategoriesExist();
+          renderAll();
+          const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          saveText.textContent = `Synced with Sheet · ${now}`;
+        }
+      } catch (err) {
+        saveText.textContent = "Sheet sync offline (using local memory)";
+      }
+    }
+
+    async function deleteSheetTx(rowIndex) {
+      const url = (localStorage.getItem(WEBHOOK_KEY) || "").trim();
+      if (!url || !rowIndex) return;
+      document.getElementById("saveText").textContent = "Removing entry from Sheet...";
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "delete_tx", rowIndex })
+        });
+        setTimeout(() => fetchFromSheet(true), 1200);
+      } catch (e) {}
+    }
+
+    // Event Listeners
+    document.getElementById("incomeInput").addEventListener("input", (e) => {
+      state.income = Math.max(0, Number(e.target.value) || 0);
+      syncActivePresetPill();
+      updateSummaryOnly();
+      persistState();
+    });
+
+    document.querySelectorAll(".preset-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        state.income = Number(pill.dataset.income);
+        document.getElementById("incomeInput").value = state.income;
+        syncActivePresetPill();
+        updateSummaryOnly();
+        persistState();
+      });
+    });
+
+    const monthPicker = document.getElementById("monthPicker");
+    monthPicker.value = currentMonth;
+    monthPicker.addEventListener("change", (e) => {
+      if (!e.target.value) return;
+      currentMonth = e.target.value;
+      state = loadMonthState(currentMonth);
+      sheetTransactions = [];
+      renderAll();
+      fetchFromSheet();
+    });
+
+    document.getElementById("refreshSheetBtn").addEventListener("click", () => {
+      if (!localStorage.getItem(WEBHOOK_KEY)) {
+        sheetsModal.classList.add("open");
+        return;
+      }
+      fetchFromSheet();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = getDefaultState();
+      ensureSheetCategoriesExist();
+      renderAll();
+      persistState();
+    });
+
+    // Modal Controls
+    const sheetsModal = document.getElementById("sheetsModal");
+    const webhookInput = document.getElementById("sheetsWebhookInput");
+    webhookInput.value = localStorage.getItem(WEBHOOK_KEY) || "";
+
+    document.getElementById("openSheetsBtn").addEventListener("click", () => sheetsModal.classList.add("open"));
+    document.getElementById("closeSheetsBtn").addEventListener("click", () => sheetsModal.classList.remove("open"));
+    sheetsModal.addEventListener("click", (e) => { if (e.target === sheetsModal) sheetsModal.classList.remove("open"); });
+
+    document.getElementById("saveAndSyncBtn").addEventListener("click", async () => {
+      const url = webhookInput.value.trim();
+      const statusEl = document.getElementById("sheetsSyncStatus");
+      if (!url) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Please paste your Google Apps Script /exec URL.";
+        return;
+      }
+      localStorage.setItem(WEBHOOK_KEY, url);
+      statusEl.style.color = "var(--primary)";
+      statusEl.textContent = "Connecting and pulling entries...";
+      await fetchFromSheet();
+      statusEl.style.color = "var(--savings)";
+      statusEl.textContent = `Connected! Loaded ${sheetTransactions.length} entries for ${currentMonth}.`;
+    });
+
+    function buildSnapshotRows() {
+      const safeIncome = Math.max(1, Number(state.income) || 0);
+      const rows = [];
+      ["needs", "wants", "savings"].forEach((b) => {
+        const label = b === "needs" ? "Needs (50%)" : b === "wants" ? "Wants (30%)" : "Savings & Investments (20%)";
+        state[b].forEach((i) => {
+          const total = (Number(i.amount) || 0) + getSheetAdditionFor(b, i);
+          rows.push({
+            bucket: label,
+            type: i.type || (b === "needs" ? "Essential" : "Lifestyle"),
+            name: i.name,
+            amount: total,
+            share: ((total / safeIncome) * 100).toFixed(1) + "%"
+          });
+        });
+      });
+      return rows;
+    }
+
+    document.getElementById("pushSnapshotBtn").addEventListener("click", async () => {
+      const url = (localStorage.getItem(WEBHOOK_KEY) || "").trim();
+      const statusEl = document.getElementById("sheetsSyncStatus");
+      if (!url) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Save your Web App URL above first.";
+        return;
+      }
+      await fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source: "webpage_snapshot",
+          month: currentMonth,
+          income: state.income,
+          rows: buildSnapshotRows()
+        })
+      });
+      statusEl.style.color = "var(--savings)";
+      statusEl.textContent = `Snapshot pushed to Plan_Snapshots tab for ${currentMonth}.`;
+    });
+
+    document.getElementById("downloadCsvBtn").addEventListener("click", () => {
+      const rows = buildSnapshotRows();
+      const lines = [["Month", "In-Hand Income (INR)", "Bucket", "Type", "Item", "Total Amount (INR)", "% of Income"].join(",")];
+      rows.forEach((r) => {
+        lines.push([currentMonth, state.income, `"${r.bucket}"`, `"${r.type}"`, `"${r.name.replace(/"/g, '""')}"`, r.amount, r.share].join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Delhi_Career_Budget_${currentMonth}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Boot
+    renderAll();
+    persistState();
+    fetchFromSheet(true);
+  </script>
+</body>
+</html>
