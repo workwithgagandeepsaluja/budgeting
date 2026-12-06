@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Monthly Budget Planner</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,17 +15,17 @@
                 <h1>Monthly Budget</h1>
                 <div class="header-sub">
                     <p>Plan your finances wisely</p>
-                    <button id="editLayoutBtn" class="btn-outline">Edit Categories</button>
+                    <button id="editLayoutBtn" class="btn-outline" type="button">Edit Categories</button>
                 </div>
             </div>
             <div class="header-actions">
-                <span id="saveStatus" class="save-status">Saved</span>
-                <select id="monthSelect" class="month-select"></select>
+                <span id="saveStatus" class="save-status" aria-live="polite">Saved</span>
+                <select id="monthSelect" class="month-select" aria-label="Select month"></select>
             </div>
         </header>
 
         <!-- Summary Cards -->
-        <section class="summary-grid animate-fade-in-up" style="animation-delay: 100ms">
+        <section class="summary-grid animate-fade-in-up" style="animation-delay: 80ms">
             <div class="card">
                 <p class="card-label">Planned Expenses<br><span>(Needs + Wants)</span></p>
                 <p id="totalPlanned" class="card-value">₹0</p>
@@ -41,54 +42,60 @@
         </section>
 
         <!-- Salary Input -->
-        <section class="salary-section animate-fade-in-up" style="animation-delay: 200ms">
-            <label>Enter monthly in-hand salary (₹)</label>
+        <section class="salary-section animate-fade-in-up" style="animation-delay: 160ms">
+            <label for="salaryInput">Enter monthly in-hand salary (₹)</label>
             <div class="input-wrapper">
                 <span class="currency-symbol">₹</span>
-                <input type="number" id="salaryInput" value="32000">
+                <input type="number" id="salaryInput" value="32000" min="0" step="500">
             </div>
         </section>
 
         <!-- Expense Breakdown -->
-        <section class="breakdown-section animate-fade-in-up" style="animation-delay: 300ms">
+        <section class="breakdown-section animate-fade-in-up" style="animation-delay: 240ms">
             <h2>Expense breakdown</h2>
             <div id="expenseBar" class="progress-bar"></div>
         </section>
 
         <!-- Dynamic Categories Container -->
         <section id="categoriesContainer" class="categories-grid"></section>
+        <button id="addCategoryBtn" class="btn-add-group hidden" type="button">+ Add Category Group</button>
 
         <!-- Savings & Investments Section -->
-        <section class="investments-section animate-fade-in-up" style="animation-delay: 600ms">
-            <div class="section-header">
+        <section class="investments-section animate-fade-in-up" style="animation-delay: 360ms">
+            <div class="section-header" id="investmentsHeader">
                 <h2><span>💎</span> Savings & Investments</h2>
-                <button id="toggleInvsBtn" class="btn-icon">▼</button>
+                <button id="toggleInvsBtn" class="btn-icon" type="button" aria-label="Toggle investments">▼</button>
             </div>
             
-            <div id="investmentsContent" class="investments-card">
-                <div class="inv-summary">
-                    <div class="flex-between">
-                        <span>Total Invested</span>
-                        <span id="totalInvestedText" class="font-bold">₹0</span>
-                    </div>
-                    <div id="investmentBar" class="progress-bar mini"></div>
-                    <div id="invLegend" class="legend"></div>
-                    <div class="unallocated-row">
-                        <span>Unallocated surplus</span>
-                        <span id="unallocatedText" class="font-semibold">₹0</span>
+            <div id="investmentsWrapper" class="accordion-wrapper">
+                <div class="accordion-inner">
+                    <div id="investmentsContent" class="investments-card">
+                        <div class="inv-summary">
+                            <div class="flex-between">
+                                <span>Total Invested</span>
+                                <span id="totalInvestedText" class="font-bold">₹0</span>
+                            </div>
+                            <div id="investmentBar" class="progress-bar mini"></div>
+                            <div id="invLegend" class="legend"></div>
+                            <div class="unallocated-row">
+                                <span>Unallocated surplus</span>
+                                <span id="unallocatedText" class="font-semibold">₹0</span>
+                            </div>
+                        </div>
+                        <div id="investmentList" class="inv-list"></div>
+                        <button id="addInvBtn" class="btn-add-item hidden" type="button">+ Add Investment Type</button>
                     </div>
                 </div>
-                <div id="investmentList" class="inv-list"></div>
             </div>
         </section>
 
-        <footer class="animate-fade-in-up" style="animation-delay: 800ms">
+        <footer class="animate-fade-in-up" style="animation-delay: 440ms">
             <p id="footerDate"></p>
             <p>All data saved locally in your browser</p>
         </footer>
     </main>
 
-    <!-- Templates for Dynamic Content -->
+    <!-- Template for Dynamic Categories -->
     <template id="categoryTemplate">
         <div class="category-group animate-fade-in-up">
             <div class="category-header">
@@ -99,13 +106,17 @@
                 <div class="cat-meta">
                     <span class="cat-pct">0%</span>
                     <span class="cat-total">₹0</span>
-                    <button class="btn-icon toggle-cat">▼</button>
-                    <button class="btn-delete-group hidden">Delete Group</button>
+                    <button class="btn-icon toggle-cat" type="button" aria-label="Toggle category">▼</button>
+                    <button class="btn-delete-group hidden" type="button">Delete</button>
                 </div>
             </div>
-            <div class="category-items hidden">
-                <div class="items-grid"></div>
-                <button class="btn-add-item hidden">+ Add Item</button>
+            <div class="accordion-wrapper category-accordion">
+                <div class="accordion-inner">
+                    <div class="category-items">
+                        <div class="items-grid"></div>
+                        <button class="btn-add-item hidden" type="button">+ Add Item</button>
+                    </div>
+                </div>
             </div>
         </div>
     </template>
