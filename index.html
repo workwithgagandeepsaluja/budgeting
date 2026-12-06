@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Budget Planner</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="container">
+        <!-- Header -->
+        <header class="animate-fade-in-up">
+            <div class="header-content">
+                <h1>Monthly Budget</h1>
+                <div class="header-sub">
+                    <p>Plan your finances wisely</p>
+                    <button id="editLayoutBtn" class="btn-outline">Edit Categories</button>
+                </div>
+            </div>
+            <div class="header-actions">
+                <span id="saveStatus" class="save-status">Saved</span>
+                <select id="monthSelect" class="month-select"></select>
+            </div>
+        </header>
+
+        <!-- Summary Cards -->
+        <section class="summary-grid animate-fade-in-up" style="animation-delay: 100ms">
+            <div class="card">
+                <p class="card-label">Planned Expenses<br><span>(Needs + Wants)</span></p>
+                <p id="totalPlanned" class="card-value">₹0</p>
+            </div>
+            <div class="card">
+                <p class="card-label">Monthly Surplus<br><span>(Savings & SIP pool)</span></p>
+                <p id="monthlySurplus" class="card-value">₹0</p>
+            </div>
+            <div class="card">
+                <p class="card-label">Savings &<br>Investment Rate</p>
+                <p id="savingsRate" class="card-value">0%</p>
+                <p id="totalInvestedSub" class="card-sub">₹0 invested</p>
+            </div>
+        </section>
+
+        <!-- Salary Input -->
+        <section class="salary-section animate-fade-in-up" style="animation-delay: 200ms">
+            <label>Enter monthly in-hand salary (₹)</label>
+            <div class="input-wrapper">
+                <span class="currency-symbol">₹</span>
+                <input type="number" id="salaryInput" value="32000">
+            </div>
+        </section>
+
+        <!-- Expense Breakdown -->
+        <section class="breakdown-section animate-fade-in-up" style="animation-delay: 300ms">
+            <h2>Expense breakdown</h2>
+            <div id="expenseBar" class="progress-bar"></div>
+        </section>
+
+        <!-- Dynamic Categories Container -->
+        <section id="categoriesContainer" class="categories-grid"></section>
+
+        <!-- Savings & Investments Section -->
+        <section class="investments-section animate-fade-in-up" style="animation-delay: 600ms">
+            <div class="section-header">
+                <h2><span>💎</span> Savings & Investments</h2>
+                <button id="toggleInvsBtn" class="btn-icon">▼</button>
+            </div>
+            
+            <div id="investmentsContent" class="investments-card">
+                <div class="inv-summary">
+                    <div class="flex-between">
+                        <span>Total Invested</span>
+                        <span id="totalInvestedText" class="font-bold">₹0</span>
+                    </div>
+                    <div id="investmentBar" class="progress-bar mini"></div>
+                    <div id="invLegend" class="legend"></div>
+                    <div class="unallocated-row">
+                        <span>Unallocated surplus</span>
+                        <span id="unallocatedText" class="font-semibold">₹0</span>
+                    </div>
+                </div>
+                <div id="investmentList" class="inv-list"></div>
+            </div>
+        </section>
+
+        <footer class="animate-fade-in-up" style="animation-delay: 800ms">
+            <p id="footerDate"></p>
+            <p>All data saved locally in your browser</p>
+        </footer>
+    </main>
+
+    <!-- Templates for Dynamic Content -->
+    <template id="categoryTemplate">
+        <div class="category-group animate-fade-in-up">
+            <div class="category-header">
+                <div class="cat-title">
+                    <span class="dot"></span>
+                    <span class="cat-name"></span>
+                </div>
+                <div class="cat-meta">
+                    <span class="cat-pct">0%</span>
+                    <span class="cat-total">₹0</span>
+                    <button class="btn-icon toggle-cat">▼</button>
+                    <button class="btn-delete-group hidden">Delete Group</button>
+                </div>
+            </div>
+            <div class="category-items hidden">
+                <div class="items-grid"></div>
+                <button class="btn-add-item hidden">+ Add Item</button>
+            </div>
+        </div>
+    </template>
+
+    <script src="script.js"></script>
+</body>
+</html>
