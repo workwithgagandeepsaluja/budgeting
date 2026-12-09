@@ -9,6 +9,7 @@
     --accent-green: #22c55e;
     --accent-yellow: #eab308;
     --accent-red: #ef4444;
+    --accent-purple: #8b5cf6;
     --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -66,20 +67,21 @@ h1 {
 }
 
 h2 {
-    font-size: 1rem;
+    font-size: 0.98rem;
     font-weight: 600;
 }
 
 .header-sub {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.65rem;
     margin-top: 0.25rem;
 }
 
 .header-sub p {
     color: var(--text-secondary);
-    font-size: 0.875rem;
+    font-size: 0.82rem;
 }
 
 .header-actions {
@@ -111,9 +113,9 @@ h2 {
     background: transparent;
     border: 1px solid var(--border-color);
     color: var(--text-secondary);
-    padding: 0.28rem 0.65rem;
+    padding: 0.25rem 0.6rem;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     cursor: pointer;
     transition: all 0.2s var(--ease-smooth);
 }
@@ -135,7 +137,7 @@ h2 {
     color: white;
     padding: 0.45rem 0.75rem;
     border-radius: 0.5rem;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     outline: none;
     cursor: pointer;
     transition: border-color 0.2s ease;
@@ -151,7 +153,7 @@ h2 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 0.75rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
 }
 
 .card {
@@ -182,7 +184,7 @@ h2 {
 .card-value {
     font-size: 1.25rem;
     font-weight: 700;
-    margin-top: 0.5rem;
+    margin-top: 0.45rem;
     transition: color 0.25s ease;
 }
 
@@ -192,12 +194,18 @@ h2 {
     margin-top: 0.15rem;
 }
 
-/* Inputs */
+/* Dual Income Inputs */
+.dual-income-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
 .salary-section label {
     display: block;
-    font-size: 0.875rem;
+    font-size: 0.8rem;
     color: var(--text-secondary);
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.4rem;
 }
 
 .input-wrapper {
@@ -206,21 +214,22 @@ h2 {
 
 .currency-symbol {
     position: absolute;
-    left: 1rem;
+    left: 0.9rem;
     top: 50%;
     transform: translateY(-50%);
     color: #6b7280;
     font-weight: 600;
 }
 
-#salaryInput {
+#salaryInput,
+#incentiveInput {
     width: 100%;
     background: var(--card-bg);
     border: 1px solid var(--border-color);
     border-radius: 0.75rem;
-    padding: 0.75rem 1rem 0.75rem 2.25rem;
+    padding: 0.7rem 0.9rem 0.7rem 2.1rem;
     color: white;
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     font-weight: 600;
     outline: none;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -231,20 +240,30 @@ h2 {
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 }
 
+#incentiveInput:focus {
+    border-color: var(--accent-purple);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+}
+
 /* Progress Bars */
 .breakdown-section {
     margin-top: 1.5rem;
 }
 
+.section-meta {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
 .progress-bar {
     width: 100%;
-    height: 12px;
+    height: 11px;
     background: var(--card-bg);
     border: 1px solid var(--border-color);
     border-radius: 999px;
     overflow: hidden;
     display: flex;
-    margin-top: 0.75rem;
+    margin-top: 0.65rem;
 }
 
 .progress-bar.mini {
@@ -278,7 +297,7 @@ h2 {
 
 /* Categories */
 .categories-grid {
-    margin-top: 1.5rem;
+    margin-top: 1.25rem;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -297,7 +316,7 @@ h2 {
 }
 
 .category-header {
-    padding: 0.9rem 1rem;
+    padding: 0.85rem 1rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -313,34 +332,34 @@ h2 {
 .cat-title {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.7rem;
 }
 
 .dot {
-    width: 11px;
-    height: 11px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     flex-shrink: 0;
 }
 
 .cat-name {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 500;
 }
 
 .cat-meta {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: 0.65rem;
 }
 
 .cat-pct {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: var(--text-secondary);
 }
 
 .cat-total {
-    font-size: 0.875rem;
+    font-size: 0.86rem;
     font-weight: 700;
 }
 
@@ -352,7 +371,7 @@ h2 {
 .items-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1.25rem 1.5rem;
+    gap: 1.2rem 1.4rem;
 }
 
 /* Item Styling */
@@ -365,7 +384,7 @@ h2 {
     justify-content: space-between;
     align-items: center;
     gap: 0.4rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.45rem;
 }
 
 .item-label {
@@ -379,6 +398,7 @@ h2 {
 .freq-tag {
     font-size: 0.6rem;
     background: #2a2a2a;
+    color: #d1d5db;
     padding: 0.1rem 0.35rem;
     border-radius: 4px;
     text-transform: uppercase;
@@ -394,7 +414,7 @@ h2 {
     background: #111;
     border: 1px solid transparent;
     border-radius: 0.5rem;
-    padding: 0.28rem 0.5rem;
+    padding: 0.26rem 0.5rem;
     display: flex;
     align-items: center;
     min-width: 84px;
@@ -415,7 +435,7 @@ h2 {
     background: transparent;
     border: none;
     color: white;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-weight: 500;
     width: 100%;
     text-align: right;
@@ -463,16 +483,16 @@ input[type="range"]::-moz-range-thumb {
     transition: transform 0.15s var(--ease-smooth);
 }
 
-/* Investments */
+/* Investments & Incentive Goals */
 .investments-section {
-    margin-top: 2rem;
+    margin-top: 1.75rem;
 }
 
 .section-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.75rem;
     cursor: pointer;
     user-select: none;
 }
@@ -481,6 +501,22 @@ input[type="range"]::-moz-range-thumb {
     display: flex;
     align-items: center;
     gap: 0.45rem;
+}
+
+.track-pill {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--accent-blue);
+}
+
+.track-pill.incentive {
+    background: rgba(139, 92, 246, 0.18);
+    color: #c4b5fd;
 }
 
 .investments-card {
@@ -529,7 +565,15 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .inv-item {
-    padding-top: 0.25rem;
+    padding-top: 0.2rem;
+}
+
+.goal-eta {
+    font-size: 0.7rem;
+    color: #9ca3af;
+    background: #111;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
 }
 
 /* Edit Mode & Utils */
@@ -541,6 +585,7 @@ input[type="range"]::-moz-range-thumb {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
 }
 
 .font-bold {
@@ -612,7 +657,7 @@ footer {
 }
 
 /* Responsive */
-@media (max-width: 540px) {
+@media (max-width: 560px) {
     header {
         flex-direction: column;
         align-items: flex-start;
@@ -623,10 +668,8 @@ footer {
         justify-content: space-between;
     }
 
-    .summary-grid {
-        grid-template-columns: 1fr;
-    }
-
+    .summary-grid,
+    .dual-income-grid,
     .items-grid {
         grid-template-columns: 1fr;
     }
