@@ -1,4 +1,4 @@
-// Configuration & Defaults
+// Track 1: Stable In-Hand Pay Categories (Needs + Wants)
 const DEFAULT_CATEGORIES = [
     {
         key: "commute",
@@ -6,39 +6,50 @@ const DEFAULT_CATEGORIES = [
         type: "needs",
         color: "#3b82f6",
         items: [
-            { key: "metro", label: "Delhi Metro & Scooty Fuel", defaultAmount: 5000, maxAmount: 15000, frequency: "monthly" },
-            { key: "wifi", label: "Broadband & Mobile", defaultAmount: 400, maxAmount: 3000, frequency: "monthly" }
+            { key: "metro", label: "Public Transport + Scooty Fuel", defaultAmount: 5000, maxAmount: 15000, frequency: "monthly" },
+            { key: "scooty_maint", label: "Scooty Service & Insurance", defaultAmount: 500, maxAmount: 3000, frequency: "monthly" },
+            { key: "wifi", label: "Internet (Broadband / Mobile)", defaultAmount: 400, maxAmount: 3000, frequency: "monthly" }
         ]
     },
     {
-        key: "emis",
-        label: "EMIs & Household",
+        key: "personal_needs",
+        label: "Household, Wardrobe & Nutrition",
         type: "needs",
         color: "#22c55e",
         items: [
-            { key: "emi", label: "EMI Installments", defaultAmount: 5000, maxAmount: 30000, frequency: "monthly" },
-            { key: "rent", label: "Household Utility", defaultAmount: 1500, maxAmount: 10000, frequency: "monthly" }
+            { key: "wardrobe", label: "Wardrobe, Grooming & Care", defaultAmount: 1250, maxAmount: 6000, frequency: "monthly" },
+            { key: "utilities", label: "Household Utilities", defaultAmount: 1200, maxAmount: 8000, frequency: "monthly" },
+            { key: "protein_ins", label: "Insurance & Protein Powder", defaultAmount: 1000, maxAmount: 5000, frequency: "monthly" }
         ]
     },
     {
         key: "lifestyle",
-        label: "Lifestyle",
+        label: "Wants & Lifestyle",
         type: "wants",
         color: "#eab308",
         items: [
-            { key: "gym", label: "Gym Membership", defaultAmount: 1000, maxAmount: 5000, frequency: "monthly" },
-            { key: "food", label: "Outings & Food", defaultAmount: 5000, maxAmount: 15000, frequency: "monthly" }
+            { key: "food", label: "Street Food", defaultAmount: 6000, maxAmount: 15000, frequency: "monthly" },
+            { key: "occasional", label: "Occasional & Weekend", defaultAmount: 1700, maxAmount: 10000, frequency: "monthly" },
+            { key: "gym", label: "Gym / Sports Club", defaultAmount: 1000, maxAmount: 5000, frequency: "monthly" }
         ]
     }
 ];
 
+// Track 1: Core Investments (Funded by Stable Pay)
 const DEFAULT_INVESTMENTS = [
-    { key: "sip", label: "SIP", icon: "📈", color: "#8b5cf6", defaultAmount: 3000, maxAmount: 50000 },
-    { key: "stocks", label: "Stocks", icon: "📊", color: "#06b6d4", defaultAmount: 2000, maxAmount: 50000 },
-    { key: "mutual_funds", label: "Mutual Funds", icon: "💰", color: "#f59e0b", defaultAmount: 2000, maxAmount: 50000 }
+    { key: "sip", label: "SIP", icon: "📈", color: "#8b5cf6", defaultAmount: 2000, maxAmount: 30000 },
+    { key: "emergency", label: "Emergency Liquid Savings", icon: "🛡️", color: "#06b6d4", defaultAmount: 2000, maxAmount: 30000 }
+];
+
+// Track 2: Milestone & Future Goals (Funded by Sales Incentives)
+const DEFAULT_INCENTIVE_GOALS = [
+    { key: "iphone", label: "iPhone Upgrade", icon: "📱", color: "#3b82f6", defaultAmount: 4000, maxAmount: 30000, targetAmount: 65000 },
+    { key: "smile_pro", label: "SMILE Pro Eye Surgery", icon: "👁️", color: "#10b981", defaultAmount: 9300, maxAmount: 40000, targetAmount: 150000 },
+    { key: "mba_business", label: "Master's / MBA & Business", icon: "🎓", color: "#f59e0b", defaultAmount: 5200, maxAmount: 50000, targetAmount: 400000 }
 ];
 
 const GROUP_COLORS = ["#3b82f6", "#22c55e", "#eab308", "#ec4899", "#8b5cf6", "#14b8a6"];
+const STORAGE_KEY = "budget_app_dual_v1";
 
 function cloneDefaults(data) {
     return JSON.parse(JSON.stringify(data));
@@ -47,9 +58,13 @@ function cloneDefaults(data) {
 // State Management
 let state = {
     month: getCurrentMonth(),
-    salary: 32000,
+    defaultSalary: 25000,
+    defaultIncentive: 18500,
+    salaries: {},
+    incentives: {},
     categories: cloneDefaults(DEFAULT_CATEGORIES),
     investmentTypes: cloneDefaults(DEFAULT_INVESTMENTS),
+    incentiveGoals: cloneDefaults(DEFAULT_INCENTIVE_GOALS),
     values: {},
     collapsedGroups: {},
     isEditing: false
@@ -60,7 +75,7 @@ let saveTimer = null;
 // Initialization
 function init() {
     loadFromStorage();
-    document.getElementById("salaryInput").value = state.salary;
+    syncIncomeInputs();
     setupEventListeners();
     generateMonthOptions();
     render();
@@ -68,19 +83,17 @@ function init() {
 
 function loadFromStorage() {
     try {
-        const saved = localStorage.getItem("budget_app_data");
+        const saved = localStorage.getItem(STORAGE_KEY);
         if (!saved) return;
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed.categories)) state.categories = parsed.categories;
-        if (Array.isArray(parsed.investmentTypes)) {
-            const cleanIcons = { sip: "📈", stocks: "📊", mutual_funds: "💰" };
-            state.investmentTypes = parsed.investmentTypes.map(inv => ({
-                ...inv,
-                icon: cleanIcons[inv.key] || inv.icon || "💎"
-            }));
-        }
+        if (Array.isArray(parsed.investmentTypes)) state.investmentTypes = parsed.investmentTypes;
+        if (Array.isArray(parsed.incentiveGoals)) state.incentiveGoals = parsed.incentiveGoals;
         if (parsed.values && typeof parsed.values === "object") state.values = parsed.values;
-        if (typeof parsed.salary === "number") state.salary = parsed.salary;
+        if (parsed.salaries && typeof parsed.salaries === "object") state.salaries = parsed.salaries;
+        if (parsed.incentives && typeof parsed.incentives === "object") state.incentives = parsed.incentives;
+        if (typeof parsed.defaultSalary === "number") state.defaultSalary = parsed.defaultSalary;
+        if (typeof parsed.defaultIncentive === "number") state.defaultIncentive = parsed.defaultIncentive;
     } catch (err) {
         console.warn("Could not read saved budget data:", err);
     }
@@ -88,18 +101,36 @@ function loadFromStorage() {
 
 function saveToStorage() {
     const data = {
+        defaultSalary: state.defaultSalary,
+        defaultIncentive: state.defaultIncentive,
+        salaries: state.salaries,
+        incentives: state.incentives,
         categories: state.categories,
         investmentTypes: state.investmentTypes,
-        values: state.values,
-        salary: state.salary
+        incentiveGoals: state.incentiveGoals,
+        values: state.values
     };
-    localStorage.setItem("budget_app_data", JSON.stringify(data));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     showSaveStatus();
+}
+
+function getMonthSalary() {
+    return state.salaries[state.month] !== undefined ? state.salaries[state.month] : state.defaultSalary;
+}
+
+function getMonthIncentive() {
+    return state.incentives[state.month] !== undefined ? state.incentives[state.month] : state.defaultIncentive;
+}
+
+function syncIncomeInputs() {
+    document.getElementById("salaryInput").value = getMonthSalary();
+    document.getElementById("incentiveInput").value = getMonthIncentive();
 }
 
 function render() {
     renderCategories();
-    renderInvestments();
+    renderPoolList("investmentList", state.investmentTypes, false);
+    renderPoolList("goalsList", state.incentiveGoals, true);
     updateCalculations();
     updateFooter();
     syncEditModeUI();
@@ -130,6 +161,13 @@ function getSliderGradient(val, max, color) {
     return `linear-gradient(to right, ${color} 0%, ${color} ${pct}%, #2a2a2a ${pct}%, #2a2a2a 100%)`;
 }
 
+function getGoalEtaText(goal, monthlyVal) {
+    if (!goal.targetAmount || goal.targetAmount <= 0) return "";
+    if (monthlyVal <= 0) return `Target ${formatCurrency(goal.targetAmount)}`;
+    const months = Math.ceil(goal.targetAmount / monthlyVal);
+    return `Target ${formatCurrency(goal.targetAmount)} · ~${months} mo`;
+}
+
 function getVal(key, defaultVal = 0) {
     const monthData = state.values[state.month] || {};
     return monthData[key] !== undefined ? Number(monthData[key]) : defaultVal;
@@ -142,8 +180,10 @@ function setValLive(key, value) {
     saveToStorage();
 }
 
-// Live Calculations (Updates numbers & bars smoothly without rebuilding sliders)
+// Live Calculations
 function updateCalculations() {
+    const salary = getMonthSalary();
+    const incentive = getMonthIncentive();
     let totalPlanned = 0;
 
     const catTotals = state.categories.map(cat => {
@@ -164,7 +204,7 @@ function updateCalculations() {
         if (pctEl) pctEl.innerText = totalPlanned > 0 ? `${((ct.sum / totalPlanned) * 100).toFixed(0)}%` : "0%";
     });
 
-    // Update Expense Breakdown Bar
+    // Update Track 1 Expense Breakdown Bar
     const expenseBar = document.getElementById("expenseBar");
     expenseBar.innerHTML = "";
     catTotals.forEach(ct => {
@@ -177,55 +217,85 @@ function updateCalculations() {
         expenseBar.appendChild(segment);
     });
 
-    // Update Investments Totals, Bar & Legend
+    const baseUtilPct = salary > 0 ? (totalPlanned / salary) * 100 : 0;
+    document.getElementById("baseUtilizationText").innerText = `${baseUtilPct.toFixed(0)}% of base salary`;
+
+    // Track 1: Core Investments
     let totalInv = 0;
-    const invTotals = state.investmentTypes.map(inv => {
+    const invItems = state.investmentTypes.map(inv => {
         const val = getVal(inv.key, inv.defaultAmount);
         totalInv += val;
         return { ...inv, val };
     });
+    renderMiniBarAndLegend("investmentBar", "invLegend", invItems, totalInv);
 
-    const invBar = document.getElementById("investmentBar");
-    const invLegend = document.getElementById("invLegend");
-    invBar.innerHTML = "";
-    invLegend.innerHTML = "";
+    // Track 2: Incentive Goals
+    let totalGoals = 0;
+    const goalItems = state.incentiveGoals.map(goal => {
+        const val = getVal(goal.key, goal.defaultAmount);
+        totalGoals += val;
+        return { ...goal, val };
+    });
+    renderMiniBarAndLegend("goalsBar", "goalsLegend", goalItems, totalGoals);
 
-    invTotals.forEach(inv => {
-        const pct = totalInv > 0 ? (inv.val / totalInv) * 100 : 0;
+    // Summary Card 1: Base Expenses & Surplus
+    const baseSurplus = salary - totalPlanned;
+    document.getElementById("totalPlanned").innerText = formatCurrency(totalPlanned);
+    const baseSurplusSub = document.getElementById("baseSurplusSub");
+    baseSurplusSub.innerText = `${formatCurrency(baseSurplus)} before SIPs`;
+    baseSurplusSub.style.color = baseSurplus >= 0 ? "#6b7280" : "var(--accent-red)";
+
+    // Summary Card 2: Core Savings Rate (from Base Pay)
+    const coreRate = salary > 0 ? (totalInv / salary) * 100 : 0;
+    const rateEl = document.getElementById("savingsRate");
+    rateEl.innerText = `${coreRate.toFixed(0)}%`;
+    rateEl.style.color = coreRate >= 16 ? "var(--accent-green)" : (coreRate >= 10 ? "var(--accent-yellow)" : "var(--accent-red)");
+    document.getElementById("totalInvestedSub").innerText = `${formatCurrency(totalInv)} invested`;
+
+    const unallocatedBase = baseSurplus - totalInv;
+    document.getElementById("totalInvestedText").innerText = formatCurrency(totalInv);
+    const unallocatedEl = document.getElementById("unallocatedText");
+    unallocatedEl.innerText = formatCurrency(unallocatedBase);
+    unallocatedEl.style.color = unallocatedBase >= 0 ? "var(--accent-green)" : "var(--accent-red)";
+
+    // Summary Card 3: Incentive Pool
+    const unallocatedIncentive = incentive - totalGoals;
+    document.getElementById("incentiveAllocated").innerText = formatCurrency(totalGoals);
+    const incSub = document.getElementById("incentiveSurplusSub");
+    incSub.innerText = `${formatCurrency(unallocatedIncentive)} unallocated`;
+    incSub.style.color = unallocatedIncentive >= 0 ? "#6b7280" : "var(--accent-red)";
+
+    document.getElementById("totalGoalsText").innerText = formatCurrency(totalGoals);
+    const unallocGoalsEl = document.getElementById("unallocatedGoalsText");
+    unallocGoalsEl.innerText = formatCurrency(unallocatedIncentive);
+    unallocGoalsEl.style.color = unallocatedIncentive >= 0 ? "var(--accent-green)" : "var(--accent-red)";
+}
+
+function renderMiniBarAndLegend(barId, legendId, items, total) {
+    const bar = document.getElementById(barId);
+    const legend = document.getElementById(legendId);
+    bar.innerHTML = "";
+    legend.innerHTML = "";
+
+    items.forEach(item => {
+        const pct = total > 0 ? (item.val / total) * 100 : 0;
         if (pct > 0) {
             const segment = document.createElement("div");
             segment.className = "bar-segment";
             segment.style.width = `${pct}%`;
-            segment.style.backgroundColor = inv.color;
-            invBar.appendChild(segment);
+            segment.style.backgroundColor = item.color;
+            bar.appendChild(segment);
         }
 
         const legendItem = document.createElement("span");
         legendItem.className = "legend-item";
-        legendItem.innerHTML = `<span class="legend-dot" style="background:${inv.color}"></span>${inv.label} (${pct.toFixed(0)}%)`;
-        invLegend.appendChild(legendItem);
+        const dot = document.createElement("span");
+        dot.className = "legend-dot";
+        dot.style.backgroundColor = item.color;
+        legendItem.appendChild(dot);
+        legendItem.appendChild(document.createTextNode(`${item.label} (${pct.toFixed(0)}%)`));
+        legend.appendChild(legendItem);
     });
-
-    // Update Summary Cards
-    const surplus = state.salary - totalPlanned;
-    const rate = state.salary > 0 ? (totalInv / state.salary) * 100 : 0;
-    const unallocated = surplus - totalInv;
-
-    document.getElementById("totalPlanned").innerText = formatCurrency(totalPlanned);
-    const surplusEl = document.getElementById("monthlySurplus");
-    surplusEl.innerText = formatCurrency(surplus);
-    surplusEl.style.color = surplus >= 0 ? "var(--text-primary)" : "var(--accent-red)";
-
-    const rateEl = document.getElementById("savingsRate");
-    rateEl.innerText = `${rate.toFixed(0)}%`;
-    rateEl.style.color = rate >= 20 ? "var(--accent-green)" : (rate >= 10 ? "var(--accent-yellow)" : "var(--accent-red)");
-
-    document.getElementById("totalInvestedSub").innerText = `${formatCurrency(totalInv)} invested`;
-    document.getElementById("totalInvestedText").innerText = formatCurrency(totalInv);
-
-    const unallocatedEl = document.getElementById("unallocatedText");
-    unallocatedEl.innerText = formatCurrency(unallocated);
-    unallocatedEl.style.color = unallocated >= 0 ? "var(--accent-green)" : "var(--accent-red)";
 }
 
 // Structural Rendering
@@ -237,7 +307,7 @@ function renderCategories() {
     state.categories.forEach((cat, idx) => {
         const clone = template.content.cloneNode(true);
         const group = clone.querySelector(".category-group");
-        group.style.animationDelay = `${Math.min(idx * 60, 300)}ms`;
+        group.style.animationDelay = `${Math.min(idx * 50, 250)}ms`;
 
         const dot = clone.querySelector(".dot");
         const name = clone.querySelector(".cat-name");
@@ -250,7 +320,7 @@ function renderCategories() {
         const addItemBtn = clone.querySelector(".btn-add-item");
 
         dot.style.backgroundColor = cat.color;
-        name.innerText = cat.label;
+        name.textContent = cat.label;
         pct.setAttribute("data-cat-pct", cat.key);
         totalText.setAttribute("data-cat-total", cat.key);
 
@@ -274,7 +344,7 @@ function renderCategories() {
 
             itemRow.innerHTML = `
                 <div class="item-label-row">
-                    <span class="item-label">${item.label} ${freqBadge}</span>
+                    <span class="item-label"><span class="safe-label"></span> ${freqBadge}</span>
                     <div>
                         <span class="card-sub mo-equiv">${moEquivText}</span>
                         <button class="btn-delete-item edit-only ${state.isEditing ? "" : "hidden"}" type="button" title="Delete item">×</button>
@@ -288,6 +358,8 @@ function renderCategories() {
                     </div>
                 </div>
             `;
+
+            itemRow.querySelector(".safe-label").textContent = item.label;
 
             const slider = itemRow.querySelector('input[type="range"]');
             const numInput = itemRow.querySelector('input[type="number"]');
@@ -304,13 +376,8 @@ function renderCategories() {
                 setValLive(item.key, newVal);
             };
 
-            slider.addEventListener("input", (e) => {
-                syncItemUI(parseInt(e.target.value, 10) || 0);
-            });
-
-            numInput.addEventListener("input", (e) => {
-                syncItemUI(Math.max(0, parseInt(e.target.value, 10) || 0));
-            });
+            slider.addEventListener("input", (e) => syncItemUI(parseInt(e.target.value, 10) || 0));
+            numInput.addEventListener("input", (e) => syncItemUI(Math.max(0, parseInt(e.target.value, 10) || 0)));
 
             itemRow.querySelector(".btn-delete-item").addEventListener("click", () => {
                 cat.items = cat.items.filter(i => i.key !== item.key);
@@ -321,7 +388,6 @@ function renderCategories() {
             itemsGrid.appendChild(itemRow);
         });
 
-        // Accordion Toggle
         clone.querySelector(".category-header").addEventListener("click", (e) => {
             if (e.target.closest(".btn-delete-group")) return;
             const nowCollapsed = accordion.classList.toggle("collapsed");
@@ -329,7 +395,6 @@ function renderCategories() {
             state.collapsedGroups[cat.key] = nowCollapsed;
         });
 
-        // Edit Mode Actions
         deleteGroupBtn.addEventListener("click", () => {
             state.categories = state.categories.filter(c => c.key !== cat.key);
             saveToStorage();
@@ -356,54 +421,60 @@ function renderCategories() {
     });
 }
 
-function renderInvestments() {
-    const list = document.getElementById("investmentList");
+function renderPoolList(listId, poolArray, hasTargetEta) {
+    const list = document.getElementById(listId);
     list.innerHTML = "";
 
-    state.investmentTypes.forEach(inv => {
-        const val = getVal(inv.key, inv.defaultAmount);
-        const effectiveMax = Math.max(inv.maxAmount, val);
+    poolArray.forEach(entry => {
+        const val = getVal(entry.key, entry.defaultAmount);
+        const effectiveMax = Math.max(entry.maxAmount, val);
         const item = document.createElement("div");
         item.className = "inv-item";
 
+        const etaHtml = hasTargetEta && entry.targetAmount
+            ? `<span class="goal-eta">${getGoalEtaText(entry, val)}</span>`
+            : "";
+
         item.innerHTML = `
             <div class="flex-between" style="margin-bottom: 0.45rem">
-                <div style="font-size: 0.875rem; display: flex; align-items: center; gap: 0.4rem;">
-                    <span>${inv.icon}</span> ${inv.label}
+                <div style="font-size: 0.86rem; display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem;">
+                    <span>${entry.icon}</span>
+                    <span class="safe-entry-label"></span>
+                    ${etaHtml}
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.4rem;">
                     <div class="num-input-box">
                         <span>₹</span>
                         <input type="number" min="0" step="100" value="${val}">
                     </div>
-                    <button class="btn-delete-item edit-only ${state.isEditing ? "" : "hidden"}" type="button" title="Delete investment">×</button>
+                    <button class="btn-delete-item edit-only ${state.isEditing ? "" : "hidden"}" type="button" title="Delete entry">×</button>
                 </div>
             </div>
-            <input type="range" min="0" max="${effectiveMax}" value="${val}" step="100" style="background: ${getSliderGradient(val, effectiveMax, inv.color)}">
+            <input type="range" min="0" max="${effectiveMax}" value="${val}" step="100" style="background: ${getSliderGradient(val, effectiveMax, entry.color)}">
         `;
+
+        item.querySelector(".safe-entry-label").textContent = entry.label;
 
         const slider = item.querySelector('input[type="range"]');
         const numInput = item.querySelector('input[type="number"]');
+        const etaEl = item.querySelector(".goal-eta");
 
-        const syncInvUI = (newVal) => {
-            const maxNow = Math.max(inv.maxAmount, newVal);
+        const syncEntryUI = (newVal) => {
+            const maxNow = Math.max(entry.maxAmount, newVal);
             slider.max = maxNow;
             slider.value = newVal;
-            slider.style.background = getSliderGradient(newVal, maxNow, inv.color);
+            slider.style.background = getSliderGradient(newVal, maxNow, entry.color);
             numInput.value = newVal;
-            setValLive(inv.key, newVal);
+            if (etaEl) etaEl.textContent = getGoalEtaText(entry, newVal);
+            setValLive(entry.key, newVal);
         };
 
-        slider.addEventListener("input", (e) => {
-            syncInvUI(parseInt(e.target.value, 10) || 0);
-        });
-
-        numInput.addEventListener("input", (e) => {
-            syncInvUI(Math.max(0, parseInt(e.target.value, 10) || 0));
-        });
+        slider.addEventListener("input", (e) => syncEntryUI(parseInt(e.target.value, 10) || 0));
+        numInput.addEventListener("input", (e) => syncEntryUI(Math.max(0, parseInt(e.target.value, 10) || 0)));
 
         item.querySelector(".btn-delete-item").addEventListener("click", () => {
-            state.investmentTypes = state.investmentTypes.filter(i => i.key !== inv.key);
+            const idx = poolArray.findIndex(i => i.key === entry.key);
+            if (idx !== -1) poolArray.splice(idx, 1);
             saveToStorage();
             render();
         });
@@ -426,24 +497,29 @@ function syncEditModeUI() {
 // Event Listeners
 function setupEventListeners() {
     document.getElementById("salaryInput").addEventListener("input", (e) => {
-        state.salary = Math.max(0, parseInt(e.target.value, 10) || 0);
+        const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+        state.salaries[state.month] = val;
+        state.defaultSalary = val;
+        updateCalculations();
+        saveToStorage();
+    });
+
+    document.getElementById("incentiveInput").addEventListener("input", (e) => {
+        const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+        state.incentives[state.month] = val;
+        state.defaultIncentive = val;
         updateCalculations();
         saveToStorage();
     });
 
     document.getElementById("monthSelect").addEventListener("change", (e) => {
         state.month = e.target.value;
+        syncIncomeInputs();
         render();
     });
 
-    const invWrapper = document.getElementById("investmentsWrapper");
-    const invToggleBtn = document.getElementById("toggleInvsBtn");
-    invToggleBtn.classList.add("rotated");
-
-    document.getElementById("investmentsHeader").addEventListener("click", () => {
-        const collapsed = invWrapper.classList.toggle("collapsed");
-        invToggleBtn.classList.toggle("rotated", !collapsed);
-    });
+    bindAccordionToggle("investmentsHeader", "investmentsWrapper", "toggleInvsBtn");
+    bindAccordionToggle("incentiveGoalsHeader", "incentiveGoalsWrapper", "toggleGoalsBtn");
 
     document.getElementById("editLayoutBtn").addEventListener("click", () => {
         state.isEditing = !state.isEditing;
@@ -451,7 +527,7 @@ function setupEventListeners() {
     });
 
     document.getElementById("addCategoryBtn").addEventListener("click", () => {
-        const label = prompt("New category group name (e.g., Personal Care):");
+        const label = prompt("New base-pay category group (e.g., Personal Care):");
         if (!label || !label.trim()) return;
         const color = GROUP_COLORS[state.categories.length % GROUP_COLORS.length];
         state.categories.push({
@@ -466,7 +542,7 @@ function setupEventListeners() {
     });
 
     document.getElementById("addInvBtn").addEventListener("click", () => {
-        const label = prompt("New investment or saving type (e.g., FD, Liquid Fund):");
+        const label = prompt("New core saving/investment (e.g., Gold ETF, FD):");
         if (!label || !label.trim()) return;
         const color = GROUP_COLORS[(state.investmentTypes.length + 2) % GROUP_COLORS.length];
         state.investmentTypes.push({
@@ -475,10 +551,40 @@ function setupEventListeners() {
             icon: "💎",
             color,
             defaultAmount: 0,
-            maxAmount: 50000
+            maxAmount: 30000
         });
         saveToStorage();
         render();
+    });
+
+    document.getElementById("addGoalBtn").addEventListener("click", () => {
+        const label = prompt("New incentive goal (e.g., Laptop, Emergency Buffer):");
+        if (!label || !label.trim()) return;
+        const targetInput = parseInt(prompt("Total target amount in ₹ (leave 0 for open-ended):", "50000"), 10);
+        const targetAmount = Number.isFinite(targetInput) && targetInput > 0 ? targetInput : 0;
+        const color = GROUP_COLORS[(state.incentiveGoals.length + 1) % GROUP_COLORS.length];
+        state.incentiveGoals.push({
+            key: `goal_${Date.now()}`,
+            label: label.trim(),
+            icon: "🎯",
+            color,
+            defaultAmount: 0,
+            maxAmount: 50000,
+            targetAmount
+        });
+        saveToStorage();
+        render();
+    });
+}
+
+function bindAccordionToggle(headerId, wrapperId, btnId) {
+    const wrapper = document.getElementById(wrapperId);
+    const btn = document.getElementById(btnId);
+    btn.classList.add("rotated");
+
+    document.getElementById(headerId).addEventListener("click", () => {
+        const collapsed = wrapper.classList.toggle("collapsed");
+        btn.classList.toggle("rotated", !collapsed);
     });
 }
 
